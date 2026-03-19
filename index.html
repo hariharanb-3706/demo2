@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="SEN — Smart Emergency Network">
+  <meta name="theme-color" content="#00897B">
+  <title>SEN — Emergency Response</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="leaflet-2.0.0-alpha.1/dist/leaflet.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     DESKTOP SIDEBAR (hidden on mobile)
+════════════════════════════════════════════════════ -->
+<aside id="sidebar" class="hidden">
+  <div class="sidebar__logo">
+    <div class="sidebar__logo-icon">
+      <video src="Screen%20Recording%202026-03-19%20121121.mp4" autoplay muted loop playsinline style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;"></video>
+    </div>
+    <div>
+      <div class="sidebar__logo-text">SEN</div>
+      <div class="sidebar__logo-sub">Smart Emergency Network</div>
+    </div>
+  </div>
+
+  <div class="sidebar__role-tag" id="sidebar-role-tag">🚑 Ambulance Driver</div>
+
+  <nav class="sidebar__nav">
+    <div class="sidebar__section-label">Dashboard</div>
+
+    <div class="sidebar__nav-item active" data-screen="s-ambulance">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </div>
+    <div class="sidebar__nav-item" data-screen="s-map">
+      <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+      Navigate
+      <span class="sidebar__badge">LIVE</span>
+    </div>
+
+    <div class="sidebar__section-label" style="margin-top:8px">Dashboards</div>
+
+    <div class="sidebar__nav-item" data-screen="s-hospital">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Hospital
+    </div>
+    <div class="sidebar__nav-item" data-screen="s-ngo">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      NGO
+    </div>
+
+    <div class="sidebar__section-label" style="margin-top:8px">Account</div>
+
+    <div class="sidebar__nav-item" data-screen="s-verify">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </div>
+    <div class="sidebar__nav-item" onclick="Router.go('s-login')">
+      <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </div>
+  </nav>
+
+  <div class="sidebar__footer">
+    <div class="sidebar__user">
+      <div class="sidebar__avatar">RK</div>
+      <div>
+        <div class="sidebar__user-name">Rajan Kumar</div>
+        <div class="sidebar__user-unit">TN 09 AV 5678</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════
+     APP CONTAINER
+════════════════════════════════════════════════════ -->
+<div id="app">
+
+<!-- ══════════════════════════
+     SCREEN 1 — LOGIN
+══════════════════════════ -->
+<div class="screen" id="s-login">
+  <div class="login__hero">
+    <div class="login__icon">
+      <video src="Screen%20Recording%202026-03-19%20121121.mp4" autoplay muted loop playsinline style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;"></video>
+    </div>
+    <h1 class="login__tagline">SEN</h1>
+    <p class="login__sub">Smart Emergency Network</p>
+    <div style="display:flex;gap:20px;margin-top:32px;flex-wrap:wrap" class="hidden" id="login-features">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-neutral-500)">
+        <span style="color:var(--c-primary)">✓</span> AI Dispatch
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-neutral-500)">
+        <span style="color:var(--c-primary)">✓</span> Live GPS Routing
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-neutral-500)">
+        <span style="color:var(--c-primary)">✓</span> Multilingual
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-neutral-500)">
+        <span style="color:var(--c-primary)">✓</span> Real-time Alerts
+      </div>
+    </div>
+  </div>
+
+  <div class="login__card">
+    <h2 data-i18n="welcomeBack">Welcome Back</h2>
+    <p data-i18n="signInSub">Sign in to access emergency response</p>
+
+    <div class="flex-col gap-3" style="margin-bottom:16px">
+      <div class="form-group">
+        <label class="form-label" data-i18n="phoneLabel">Phone / Email</label>
+        <input class="form-input" type="text" value="+91 98765 43210" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="passwordLabel">Password</label>
+        <input class="form-input" type="password" value="password" autocomplete="current-password">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="languageLabel">Language</label>
+        <div class="lang-pills">
+          <button class="lang-pill active" onclick="selectLang('en',this)">English</button>
+          <button class="lang-pill" onclick="selectLang('ta',this)">தமிழ்</button>
+          <button class="lang-pill" onclick="selectLang('hi',this)">हिंदी</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn--primary btn--full btn--lg" onclick="Router.go('s-profession')" data-i18n="continueBtn">
+      Continue →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN 2 — ROLE SELECT
+══════════════════════════ -->
+<div class="screen" id="s-profession">
+  <div class="role__header">
+    <h2 data-i18n="selectRole">Select Your Role</h2>
+    <p data-i18n="selectRoleSub">Choose your profession to access the right dashboard</p>
+  </div>
+
+  <div class="role__grid">
+    <div class="role-card" onclick="selectRole('ambulance')">
+      <div class="role-card__icon" style="background:#FFEBEE">🚑</div>
+      <h3 data-i18n="ambulanceDriver">Ambulance Driver</h3>
+      <p data-i18n="ambulanceSub">Respond to emergencies</p>
+    </div>
+    <div class="role-card" onclick="selectRole('hospital')">
+      <div class="role-card__icon" style="background:#E3F2FD">🏥</div>
+      <h3 data-i18n="hospitalStaff">Hospital Staff</h3>
+      <p data-i18n="hospitalSub">Receive patient alerts</p>
+    </div>
+    <div class="role-card" onclick="selectRole('ngo')">
+      <div class="role-card__icon" style="background:#E8F5E9">🤝</div>
+      <h3 data-i18n="ngoVolunteer">NGO Volunteer</h3>
+      <p data-i18n="ngoSub">Coordinate rescue</p>
+    </div>
+    <div class="role-card" onclick="selectRole('citizen')">
+      <div class="role-card__icon" style="background:#F3E5F5">👤</div>
+      <h3 data-i18n="citizen">Citizen</h3>
+      <p data-i18n="citizenSub">Report accidents</p>
+    </div>
+  </div>
+
+  <div style="padding:0 16px 24px">
+    <button class="btn btn--outline btn--full" onclick="Router.go('s-verify')" data-i18n="verifyFirst">
+      Complete Verification →
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN 3 — VERIFY
+══════════════════════════ -->
+<div class="screen" id="s-verify">
+  <div class="topbar">
+    <button style="background:none;border:none;cursor:pointer;padding:4px;display:flex" onclick="Router.back()">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="var(--c-neutral-600)" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
+    <div>
+      <div class="topbar__title">Driver Verification</div>
+      <div class="topbar__sub">Complete your profile</div>
+    </div>
+    <div class="topbar__right">
+      <span class="badge badge--neutral">Step 3/3</span>
+    </div>
+  </div>
+
+  <div class="screen__body">
+    <div class="card card--shadow">
+      <div class="section-header" style="margin-bottom:16px">
+        <svg class="section-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Ambulance Driver Details
+      </div>
+      <div class="flex-col gap-3">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-input" type="text" value="Rajan Kumar">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Driving License No.</label>
+          <input class="form-input" type="text" value="TN22-20190023456" class="mono">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ambulance Registration</label>
+          <input class="form-input" type="text" value="TN 09 AV 5678" class="mono">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hospital Affiliation</label>
+          <input class="form-input" type="text" value="Apollo Hospitals, Chennai">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input class="form-input" type="tel" value="+91 98765 43210">
+        </div>
+        <div class="gps-pill">
+          <div class="gps-pill__dot"></div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:var(--c-primary-dk)">Live GPS Tracking</div>
+            <div style="font-size:11px;color:var(--c-neutral-500)">Location permission enabled</div>
+          </div>
+          <span class="badge badge--primary">Active</span>
+        </div>
+        <button class="btn btn--primary btn--full btn--lg" onclick="Router.go('s-ambulance')">
+          Submit &amp; Go to Dashboard →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN 4 — AMBULANCE DASHBOARD
+══════════════════════════ -->
+<div class="screen" id="s-ambulance">
+  <!-- Mobile topbar -->
+  <div class="topbar">
+    <div class="topbar__logo-icon">
+      <video src="Screen%20Recording%202026-03-19%20121121.mp4" autoplay muted loop playsinline style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;"></video>
+    </div>
+    <div>
+      <div class="topbar__title">SEN · Driver</div>
+      <div class="topbar__sub">Rajan Kumar · TN 09 AV 5678</div>
+    </div>
+    <div class="topbar__right">
+      <span class="badge badge--primary"><span class="dot blink"></span> On Duty</span>
+    </div>
+  </div>
+
+  <!-- Status strip -->
+  <div class="status-strip">
+    <span>📍 Anna Salai, Chennai</span>
+    <span style="opacity:.8;font-size:12px">14:20 · Alert #20032</span>
+  </div>
+
+  <div class="screen__body" id="amb-body">
+
+    <!-- MAP CARD -->
+    <div class="card card--flush card--shadow">
+      <div class="flex justify-between items-center" style="padding:12px 16px 8px">
+        <span class="section-header" style="margin-bottom:0">Live GPS Map</span>
+        <span style="font-size:11px;color:var(--c-neutral-500);display:flex;align-items:center;gap:5px">
+          <span class="dot blink" style="width:7px;height:7px;border-radius:50%;background:var(--c-success);display:inline-block"></span>
+          Tracking
+        </span>
+      </div>
+      <div class="map-box" style="position: relative;">
+        <div id="live-map" style="display:block;height:100%;min-height:200px;z-index:1;border-radius:var(--r-md);"></div>
+        
+        <!-- Distance Label Overlay -->
+        <div style="position: absolute; bottom: 35px; left: 50%; transform: translateX(-50%); z-index: 1000; background: #2E7D32; color: #fff; padding: 4px 10px; border-radius: 6px; font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 700; pointer-events: none;">0.8 km</div>
+        
+        <button class="map-box__overlay-btn" onclick="Router.go('s-map')" style="z-index: 1000;">
+          <svg viewBox="0 0 24 24" width="13" height="13" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          Full Map + Route
+        </button>
+      </div>
+      <!-- Route legend -->
+      <div class="route-legend" style="padding:10px 16px;border-top:1px solid var(--c-border)">
+        <div class="route-legend__item"><div class="route-legend__dot" style="background:#2E7D32"></div>Fastest 0.8km</div>
+        <div class="route-legend__item"><div class="route-legend__dot" style="background:#E65100"></div>Alternate 1.2km</div>
+        <div class="route-legend__item"><div class="route-legend__dot" style="background:#C62828"></div>Traffic 2.1km</div>
+      </div>
+    </div>
+
+    <!-- DESKTOP TWO-COLUMN WRAPPER -->
+    <div class="desktop-two-col">
+
+      <!-- ALERT CARD -->
+      <div class="alert-card card--flush animate-fade-up col-span-2" style="border:1px solid var(--c-danger-mid)">
+        <div class="card-strip card-strip--danger">
+          <div>
+            <div style="font-size:10px;opacity:.75;letter-spacing:1px;margin-bottom:2px" data-i18n="incomingAlert">INCOMING EMERGENCY</div>
+            <div style="font-size:16px;font-weight:800">⚠️ EXTREME SEVERITY</div>
+          </div>
+          <div class="text-right">
+            <div style="font-size:11px;opacity:.75" data-i18n="respondIn">Respond in</div>
+            <div class="countdown-num" id="countdown-num">10</div>
+            <div style="font-size:10px;opacity:.75" data-i18n="seconds">sec</div>
+          </div>
+        </div>
+        <div class="alert-card__body">
+          <div class="info-grid" style="margin-bottom:12px">
+            <div class="info-cell">
+              <div class="info-cell__label">Distance</div>
+              <div class="info-cell__value" style="color:var(--c-danger)">0.8 km</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell__label">ETA</div>
+              <div class="info-cell__value" style="color:var(--c-primary)">~3 min</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell__label">Location</div>
+              <div class="info-cell__value">Anna Salai</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell__label">City</div>
+              <div class="info-cell__value">Chennai</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell__label">Victims</div>
+              <div class="info-cell__value" style="color:var(--c-danger)">3 persons</div>
+            </div>
+            <div class="info-cell">
+              <div class="info-cell__label">Alert ID</div>
+              <div class="info-cell__value mono">#20032</div>
+            </div>
+          </div>
+
+          <div style="background:var(--c-danger-lt);border-left:3px solid var(--c-danger);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:9px 12px;margin-bottom:10px;font-size:12px;color:var(--c-danger);font-weight:600">
+            🔥 Fire detected &nbsp;·&nbsp; Vehicle collision &nbsp;·&nbsp; Multiple injuries
+          </div>
+          <div style="background:var(--c-primary-lt);border-radius:var(--r-sm);padding:8px 12px;margin-bottom:12px;font-size:11px;color:var(--c-primary-dk);font-weight:600">
+            🎤 Voice: <strong>"Yes"</strong> / <strong>"ஆம்"</strong> / <strong>"हाँ"</strong> to accept
+          </div>
+
+          <div class="alert-card__actions">
+            <button class="btn btn--accept" onclick="acceptAlert()" data-i18n="accept">✓ Accept</button>
+            <button class="btn btn--ghost-danger" onclick="declineAlert()" data-i18n="decline">✗ Decline</button>
+            <button class="btn btn--ghost-primary btn--voice" onclick="voiceAccept()" data-i18n="voice">🎤 Voice</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI DISPATCH PRIORITY -->
+      <div class="card card--shadow">
+        <div class="section-header">
+          <svg class="section-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          AI Dispatch Priority
+        </div>
+        <div class="priority-row">
+          <span class="priority-row__label">Severity</span>
+          <div class="priority-row__track"><div class="priority-row__fill" id="bar-severity" style="width:0%"></div></div>
+          <span class="priority-row__score" id="bar-severity-score">—</span>
+        </div>
+        <div class="priority-row">
+          <span class="priority-row__label">Distance</span>
+          <div class="priority-row__track"><div class="priority-row__fill" id="bar-distance" style="width:0%"></div></div>
+          <span class="priority-row__score" id="bar-distance-score">—</span>
+        </div>
+        <div class="priority-row">
+          <span class="priority-row__label">Availability</span>
+          <div class="priority-row__track"><div class="priority-row__fill" id="bar-avail" style="width:0%"></div></div>
+          <span class="priority-row__score" id="bar-avail-score">—</span>
+        </div>
+        <div class="priority-row">
+          <span class="priority-row__label">Traffic</span>
+          <div class="priority-row__track"><div class="priority-row__fill" id="bar-traffic" style="width:0%"></div></div>
+          <span class="priority-row__score" id="bar-traffic-score">—</span>
+        </div>
+        <div class="priority-row">
+          <span class="priority-row__label">Hosp. Cap.</span>
+          <div class="priority-row__track"><div class="priority-row__fill" id="bar-hospcap" style="width:0%"></div></div>
+          <span class="priority-row__score" id="bar-hospcap-score">—</span>
+        </div>
+        <div class="divider"></div>
+        <div class="flex justify-between items-center">
+          <span style="font-size:13px;font-weight:700">Total Score</span>
+          <span style="font-size:24px;font-weight:900;color:var(--c-danger);font-family:var(--font-mono)">20.8<span style="font-size:13px;color:var(--c-neutral-400)">/25</span></span>
+        </div>
+      </div>
+
+      <!-- NOTIFICATION LOCK -->
+      <div class="card card--primary-border">
+        <div class="section-header" style="margin-bottom:8px">
+          <svg class="section-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Notification Lock
+        </div>
+        <p style="font-size:12px;color:var(--c-neutral-500);margin-bottom:12px">Once accepted, event locks. Others see "Ambulance Assigned".</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div style="background:var(--c-danger-lt);border-radius:var(--r-sm);padding:8px;text-align:center">
+            <div style="font-size:9px;font-weight:700;color:var(--c-danger)">0–500m</div>
+            <div style="font-size:11px;font-weight:800;color:var(--c-danger)">HIGH</div>
+          </div>
+          <div style="background:var(--c-warning-lt);border-radius:var(--r-sm);padding:8px;text-align:center">
+            <div style="font-size:9px;font-weight:700;color:var(--c-warning)">500m–2km</div>
+            <div style="font-size:11px;font-weight:800;color:var(--c-warning)">MED</div>
+          </div>
+          <div style="background:var(--c-success-lt);border-radius:var(--r-sm);padding:8px;text-align:center">
+            <div style="font-size:9px;font-weight:700;color:var(--c-success)">2–5km</div>
+            <div style="font-size:11px;font-weight:800;color:var(--c-success)">BACK</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEARBY UNITS -->
+      <div class="card card--shadow">
+        <div class="section-header">
+          <svg class="section-header__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+          Nearby Units
+        </div>
+        <div class="row-item">
+          <div><div class="row-item__title mono">TN 09 AV 5678</div><div class="row-item__sub">0.8 km · You</div></div>
+          <span class="badge badge--primary">Assigned</span>
+        </div>
+        <div class="row-item">
+          <div><div class="row-item__title mono">TN 09 AV 7890</div><div class="row-item__sub">1.4 km</div></div>
+          <span class="badge badge--success">Available</span>
+        </div>
+        <div class="row-item">
+          <div><div class="row-item__title mono">TN 09 AV 5566</div><div class="row-item__sub">2.1 km</div></div>
+          <span class="badge badge--warning">Busy</span>
+        </div>
+      </div>
+
+    </div><!-- end desktop-two-col -->
+  </div><!-- end screen__body -->
+
+  <!-- Mobile bottom nav -->
+  <nav class="bottom-nav">
+    <button class="bottom-nav__btn active" data-screen="s-ambulance" onclick="Router.go('s-ambulance')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="home">Home</span>
+    </button>
+    <button class="bottom-nav__btn" data-screen="s-map" onclick="Router.go('s-map')">
+      <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+      <span data-i18n="navigate">Navigate</span>
+    </button>
+    <button class="bottom-nav__btn" onclick="toast('No new alerts at this time')">
+      <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span data-i18n="alerts">Alerts</span>
+    </button>
+    <button class="bottom-nav__btn" onclick="Router.go('s-verify')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="profile">Profile</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN 5 — FULL MAP
+══════════════════════════ -->
+<div class="screen" id="s-map">
+  <div class="map-topbar">
+    <button class="map-topbar__back" onclick="Router.back()">
+      <svg viewBox="0 0 24 24" width="18" height="18" stroke="white" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </button>
+    <div style="flex:1">
+      <div class="map-topbar__title">Navigation · Anna Salai</div>
+      <div class="map-topbar__sub">Fastest route selected · ETA 3 min · 0.8 km</div>
+    </div>
+    <span class="badge badge--live">● LIVE</span>
+  </div>
+
+  <div class="map-canvas">
+    <svg width="100%" height="100%" viewBox="0 0 440 420" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="min-height:300px">
+      <!-- Dark map -->
+      <rect width="440" height="420" fill="#1E3628"/>
+      <!-- Green zones -->
+      <rect x="15" y="15" width="72" height="62" rx="7" fill="#183E22"/>
+      <rect x="320" y="15" width="100" height="68" rx="7" fill="#183E22"/>
+      <rect x="15" y="290" width="80" height="115" rx="7" fill="#183E22"/>
+      <!-- Blocks -->
+      <rect x="110" y="15"  width="82" height="62" rx="5" fill="#172A1C" stroke="#1D3525" stroke-width=".5"/>
+      <rect x="210" y="15"  width="100" height="62" rx="5" fill="#172A1C" stroke="#1D3525" stroke-width=".5"/>
+      <rect x="110" y="193" width="82" height="90" rx="5" fill="#172A1C" stroke="#1D3525" stroke-width=".5"/>
+      <rect x="210" y="193" width="100" height="90" rx="5" fill="#172A1C" stroke="#1D3525" stroke-width=".5"/>
+      <rect x="110" y="303" width="210" height="102" rx="5" fill="#172A1C" stroke="#1D3525" stroke-width=".5"/>
+      <!-- Roads -->
+      <rect x="0"   y="92"  width="440" height="15" fill="#283D30"/>
+      <rect x="0"   y="163" width="440" height="15" fill="#283D30"/>
+      <rect x="0"   y="293" width="440" height="13" fill="#283D30"/>
+      <rect x="100" y="0"   width="12" height="420" fill="#283D30"/>
+      <rect x="200" y="0"   width="12" height="420" fill="#283D30"/>
+      <rect x="308" y="0"   width="12" height="420" fill="#283D30"/>
+      <!-- Road labels -->
+      <text x="116" y="87"  font-size="8" fill="#3A5C48" font-family="DM Sans,sans-serif" font-weight="700">ANNA SALAI</text>
+      <text x="116" y="158" font-size="8" fill="#3A5C48" font-family="DM Sans,sans-serif" font-weight="700">MOUNT ROAD</text>
+      <text x="116" y="288" font-size="8" fill="#3A5C48" font-family="DM Sans,sans-serif" font-weight="700">INNER RING ROAD</text>
+
+      <!-- Traffic zone overlay -->
+      <rect x="200" y="163" width="12" height="65" fill="rgba(198,40,40,0.45)" rx="2"/>
+      <text x="218" y="198" font-size="8.5" fill="#F9A825" font-family="DM Sans,sans-serif" font-weight="700">⚠ Traffic</text>
+
+      <!-- Alternate route (orange dashed) -->
+      <path d="M 206 375 L 100 375 L 100 306 L 100 178 L 100 107 Q 116 70 178 50" stroke="#E65100" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 5" opacity=".9"/>
+      <!-- Alternate distance badge -->
+      <rect x="50" y="238" width="54" height="17" rx="7" fill="#E65100"/>
+      <text x="77" y="249.5" text-anchor="middle" font-size="8.5" fill="white" font-family="DM Sans,sans-serif" font-weight="700">1.2 km</text>
+
+      <!-- Fastest route GLOW -->
+      <path d="M 206 375 L 206 306 L 206 178 L 204 107 Q 200 72 185 52" stroke="rgba(46,125,50,0.3)" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Fastest route (green solid) -->
+      <path d="M 206 375 L 206 306 L 206 178 L 204 107 Q 200 72 185 52" stroke="#2E7D32" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Fastest distance badge -->
+      <rect x="215" y="240" width="54" height="17" rx="7" fill="#2E7D32"/>
+      <text x="242" y="251.5" text-anchor="middle" font-size="8.5" fill="white" font-family="DM Sans,sans-serif" font-weight="700">0.8 km</text>
+
+      <!-- Turn instruction -->
+      <circle cx="206" cy="107" r="12" fill="rgba(0,137,123,0.3)"/>
+      <text x="224" y="103" font-size="8" fill="#80CBC4" font-family="DM Sans,sans-serif" font-weight="700">← Turn left</text>
+
+      <!-- Ambulance pin -->
+      <circle cx="206" cy="384" r="20" fill="#00897B" stroke="white" stroke-width="3.5"/>
+      <text x="206" y="390" text-anchor="middle" font-size="16">🚑</text>
+      <polygon points="206,360 200,372 212,372" fill="white" opacity=".9"/>
+
+      <!-- Accident pin -->
+      <circle cx="185" cy="44" r="28" fill="rgba(198,40,40,0.15)"/>
+      <circle cx="185" cy="44" r="18" fill="#C62828" stroke="white" stroke-width="3.5"/>
+      <text x="185" y="50" text-anchor="middle" font-size="16" fill="white">⚠</text>
+      <!-- Accident label -->
+      <rect x="200" y="22" width="68" height="14" rx="6" fill="#C62828"/>
+      <text x="234" y="32.5" text-anchor="middle" font-size="8.5" fill="white" font-family="DM Sans,sans-serif" font-weight="700">ACCIDENT HERE</text>
+      <!-- You label -->
+      <rect x="226" y="374" width="50" height="13" rx="5" fill="white" opacity=".9"/>
+      <text x="251" y="383.5" text-anchor="middle" font-size="7.5" fill="#00897B" font-family="DM Sans,sans-serif" font-weight="700">YOUR UNIT</text>
+
+      <!-- Speed box -->
+      <rect x="12" y="350" width="68" height="52" rx="10" fill="rgba(0,0,0,0.6)"/>
+      <text x="46" y="368" text-anchor="middle" font-size="8.5" fill="rgba(255,255,255,0.55)" font-family="DM Sans,sans-serif">SPEED</text>
+      <text x="46" y="390" text-anchor="middle" font-size="18" fill="white" font-family="DM Mono,monospace" font-weight="700">42</text>
+      <text x="46" y="401" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.45)" font-family="DM Sans,sans-serif">km/h</text>
+
+      <!-- ETA box -->
+      <rect x="350" y="350" width="76" height="52" rx="10" fill="rgba(0,137,123,0.88)"/>
+      <text x="388" y="368" text-anchor="middle" font-size="8.5" fill="rgba(255,255,255,0.8)" font-family="DM Sans,sans-serif">ETA</text>
+      <text x="388" y="390" text-anchor="middle" font-size="18" fill="white" font-family="DM Mono,monospace" font-weight="700">3m</text>
+      <text x="388" y="401" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.6)" font-family="DM Sans,sans-serif">0.8 km</text>
+
+      <!-- Compass -->
+      <circle cx="410" cy="54" r="22" fill="rgba(0,0,0,0.5)" stroke="rgba(255,255,255,0.1)" stroke-width=".5"/>
+      <text x="410" y="43" text-anchor="middle" font-size="9" fill="#C62828" font-family="DM Sans,sans-serif" font-weight="700">N</text>
+      <text x="410" y="69" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.35)" font-family="DM Sans,sans-serif">S</text>
+      <text x="425" y="58" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.35)" font-family="DM Sans,sans-serif">E</text>
+      <text x="395" y="58" text-anchor="middle" font-size="8" fill="rgba(255,255,255,0.35)" font-family="DM Sans,sans-serif">W</text>
+    </svg>
+  </div>
+
+  <div class="map-info-panel">
+    <div class="flex justify-between items-start" style="margin-bottom:12px">
+      <div>
+        <div style="font-size:16px;font-weight:800">Anna Salai · Alert #20032</div>
+        <div style="font-size:12px;color:var(--c-neutral-500);margin-top:3px">Head north on Anna Salai, then turn left</div>
+      </div>
+      <span class="badge badge--danger" style="margin-left:12px;flex-shrink:0">EXTREME</span>
+    </div>
+    <div class="route-legend" style="margin-bottom:0">
+      <div class="route-legend__item"><div class="route-legend__dot" style="background:#2E7D32"></div>Fastest</div>
+      <div class="route-legend__item"><div class="route-legend__dot" style="background:#E65100"></div>Alternate</div>
+      <div class="route-legend__item"><div class="route-legend__dot" style="background:#C62828"></div>Heavy traffic</div>
+    </div>
+    <div class="route-stats">
+      <div class="route-stat"><div class="route-stat__val">0.8</div><div class="route-stat__lbl">km fastest</div></div>
+      <div class="route-stat"><div class="route-stat__val">~3</div><div class="route-stat__lbl">min ETA</div></div>
+      <div class="route-stat"><div class="route-stat__val">42</div><div class="route-stat__lbl">km/h speed</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN 6 — HOSPITAL
+══════════════════════════ -->
+<div class="screen" id="s-hospital">
+  <div class="topbar">
+    <div class="topbar__logo-icon" style="background:var(--c-info)">
+      <svg viewBox="0 0 24 24" fill="white" width="18" height="18"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/><line x1="12" y1="8" x2="12" y2="16" stroke="white" stroke-width="2" fill="none"/><line x1="8" y1="12" x2="16" y2="12" stroke="white" stroke-width="2" fill="none"/></svg>
+    </div>
+    <div>
+      <div class="topbar__title">Apollo Hospitals</div>
+      <div class="topbar__sub">Emergency Dept · Dr. Priya Sharma</div>
+    </div>
+    <div class="topbar__right">
+      <span class="badge badge--danger">2 Incoming</span>
+    </div>
+  </div>
+
+  <div class="screen__body">
+    <div class="desktop-two-col">
+
+      <!-- PATIENT A -->
+      <div class="card card--flush card--shadow" style="border:1.5px solid var(--c-danger-mid)">
+        <div class="card-strip card-strip--danger">
+          <div>
+            <div style="font-size:10px;opacity:.75;letter-spacing:.8px;margin-bottom:2px">INCOMING PATIENT</div>
+            <div style="font-size:17px;font-weight:900">Patient A · EXTREME</div>
+          </div>
+          <div class="text-right">
+            <div style="font-size:30px;font-weight:900;line-height:1;font-family:var(--font-mono)">3</div>
+            <div style="font-size:11px;opacity:.75">min ETA</div>
+          </div>
+        </div>
+        <div style="padding:var(--sp-4)">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px">
+            <div style="background:var(--c-danger-lt);border-radius:var(--r-sm);padding:10px;text-align:center">
+              <div class="label">Severity</div>
+              <div style="font-size:13px;font-weight:800;color:var(--c-danger)">EXTREME</div>
+            </div>
+            <div style="background:var(--c-primary-lt);border-radius:var(--r-sm);padding:10px;text-align:center">
+              <div class="label">Victims</div>
+              <div style="font-size:13px;font-weight:800;color:var(--c-primary-dk);font-family:var(--font-mono)">3</div>
+            </div>
+            <div style="background:var(--c-warning-lt);border-radius:var(--r-sm);padding:10px;text-align:center">
+              <div class="label">Alert ID</div>
+              <div style="font-size:13px;font-weight:800;color:var(--c-warning);font-family:var(--font-mono)">#20032</div>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--c-neutral-500);margin-bottom:10px">🚑 TN 09 AV 5678 · Anna Salai, Chennai</p>
+          <div style="background:var(--c-neutral-50);border-radius:var(--r-md);padding:12px;margin-bottom:12px">
+            <div style="font-size:12px;font-weight:700;margin-bottom:8px">Prepare Immediately:</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">
+              <span class="badge badge--danger">Trauma Team</span>
+              <span class="badge badge--info">Operation Room</span>
+              <span class="badge badge--warning">Emergency Bed</span>
+              <span class="badge badge--primary">Blood Bank</span>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between" style="font-size:12px;margin-bottom:5px">
+              <span style="font-weight:700">Ambulance En Route</span>
+              <span style="color:var(--c-primary);font-weight:800">65%</span>
+            </div>
+            <div class="progress"><div class="progress__fill" style="width:65%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PATIENT B -->
+      <div class="card card--flush card--shadow" style="border:1.5px solid var(--c-warning-mid)">
+        <div class="card-strip card-strip--warning">
+          <div>
+            <div style="font-size:10px;opacity:.75;letter-spacing:.8px;margin-bottom:2px">INCOMING PATIENT</div>
+            <div style="font-size:17px;font-weight:900">Patient B · MAJOR</div>
+          </div>
+          <div class="text-right">
+            <div style="font-size:30px;font-weight:900;line-height:1;font-family:var(--font-mono)">8</div>
+            <div style="font-size:11px;opacity:.75">min ETA</div>
+          </div>
+        </div>
+        <div style="padding:var(--sp-4)">
+          <p style="font-size:12px;color:var(--c-neutral-500);margin-bottom:10px">🚑 TN 09 AV 7890 · Vadapalani, Chennai</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+            <span class="badge badge--warning">2 Victims</span>
+            <span class="badge badge--info">X-Ray Ready</span>
+            <span class="badge badge--success">Bed 12 Reserved</span>
+          </div>
+          <div class="progress"><div class="progress__fill progress__fill--warning" style="width:28%"></div></div>
+        </div>
+      </div>
+
+      <!-- BED STATUS -->
+      <div class="card card--shadow">
+        <div class="section-header">Emergency Bay Status</div>
+        <div class="bed-grid">
+          <div class="bed-cell bed-cell--critical"><div class="bed-cell__num">3</div><div class="bed-cell__lbl">Critical</div></div>
+          <div class="bed-cell bed-cell--busy"><div class="bed-cell__num">5</div><div class="bed-cell__lbl">In Use</div></div>
+          <div class="bed-cell bed-cell--available"><div class="bed-cell__num">4</div><div class="bed-cell__lbl">Available</div></div>
+          <div class="bed-cell bed-cell--reserved"><div class="bed-cell__num">2</div><div class="bed-cell__lbl">Reserved</div></div>
+        </div>
+      </div>
+
+      <!-- STAFF -->
+      <div class="card card--shadow">
+        <div class="section-header">On-Call Staff</div>
+        <div class="row-item">
+          <div><div class="row-item__title">Dr. Anand Krishnan</div><div class="row-item__sub">Trauma Surgery · On floor</div></div>
+          <span class="badge badge--success">Ready</span>
+        </div>
+        <div class="row-item">
+          <div><div class="row-item__title">Dr. Meena Suresh</div><div class="row-item__sub">Anaesthesiology · OR 2</div></div>
+          <span class="badge badge--neutral">Standby</span>
+        </div>
+        <div class="row-item">
+          <div><div class="row-item__title">Nurse Divya</div><div class="row-item__sub">Emergency Nursing</div></div>
+          <span class="badge badge--success">Ready</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="bottom-nav__btn active" data-screen="s-hospital" onclick="Router.go('s-hospital')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="home">Home</span>
+    </button>
+    <button class="bottom-nav__btn" onclick="toast('3 admitted patients')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="patients">Patients</span>
+    </button>
+    <button class="bottom-nav__btn" onclick="toast('2 active alerts')">
+      <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span data-i18n="alerts">Alerts</span>
+    </button>
+    <button class="bottom-nav__btn" onclick="Router.go('s-profession')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="profile">Profile</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ══════════════════════════
+     SCREEN 7 — NGO
+══════════════════════════ -->
+<div class="screen" id="s-ngo">
+  <div class="topbar">
+    <div class="topbar__logo-icon" style="background:var(--c-success)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div>
+      <div class="topbar__title">Chennai Rescue NGO</div>
+      <div class="topbar__sub">Volunteer Coordinator · Zone 3</div>
+    </div>
+    <div class="topbar__right">
+      <span class="badge badge--primary"><span class="dot blink"></span> Active</span>
+    </div>
+  </div>
+
+  <div class="screen__body">
+
+    <!-- STATS -->
+    <div class="stat-grid-desktop" style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="ngo-stats">
+      <div class="stat-card"><div class="stat-card__num">12</div><div class="stat-card__label">Active Incidents</div></div>
+      <div class="stat-card"><div class="stat-card__num">8</div><div class="stat-card__label">Deployed Volunteers</div></div>
+      <div class="stat-card"><div class="stat-card__num">₹2.4L</div><div class="stat-card__label">Funds Raised</div></div>
+      <div class="stat-card"><div class="stat-card__num">34</div><div class="stat-card__label">Lives Assisted</div></div>
+    </div>
+
+    <div class="desktop-two-col">
+
+      <!-- ACTIVE INCIDENT -->
+      <div class="card card--shadow" style="grid-column:span 2">
+        <div class="flex justify-between items-center" style="margin-bottom:12px">
+          <div class="section-header" style="margin-bottom:0">🚨 Incident #20032</div>
+          <span class="badge badge--danger">EXTREME</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:12px">
+          <div class="card" style="padding:12px;border-color:var(--c-border)">
+            <div class="label">Location</div>
+            <div style="font-size:15px;font-weight:700;margin-top:3px">Anna Salai</div>
+            <div style="font-size:11px;color:var(--c-neutral-500)">Chennai</div>
+          </div>
+          <div class="card" style="padding:12px;border-color:var(--c-border)">
+            <div class="label">Ambulance</div>
+            <div style="font-size:15px;font-weight:700;margin-top:3px;color:var(--c-primary)">Assigned</div>
+            <div style="font-size:11px;color:var(--c-neutral-500)">ETA 3 min</div>
+          </div>
+          <div class="card" style="padding:12px;border-color:var(--c-border)">
+            <div class="label">Hospital</div>
+            <div style="font-size:15px;font-weight:700;margin-top:3px">Apollo</div>
+            <div style="font-size:11px;color:var(--c-neutral-500)">Beds ready</div>
+          </div>
+          <div class="card" style="padding:12px;border-color:var(--c-border)">
+            <div class="label">Victims</div>
+            <div style="font-size:15px;font-weight:700;margin-top:3px;color:var(--c-danger);font-family:var(--font-mono)">3</div>
+            <div style="font-size:11px;color:var(--c-neutral-500)">3 critical</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="chip" onclick="toast(t('dispatched'))">👥 Send Volunteers</button>
+          <button class="chip" onclick="toast(t('bloodAlerted'))">🩸 Blood Donors</button>
+          <button class="chip" onclick="toast(t('fundraiserStart'))">💰 Start Fundraiser</button>
+        </div>
+      </div>
+
+      <!-- FUNDRAISER -->
+      <div class="card card--shadow">
+        <div class="flex justify-between items-center" style="margin-bottom:6px">
+          <div class="section-header" style="margin-bottom:0">💰 Emergency Fund</div>
+          <span style="font-size:15px;font-weight:800;color:var(--c-primary);font-family:var(--font-mono)">₹2,40,000</span>
+        </div>
+        <p style="font-size:12px;color:var(--c-neutral-500);margin-bottom:8px">Target: ₹5,00,000 · 127 donors</p>
+        <div class="fund-bar"><div class="fund-bar__fill" style="width:48%"></div></div>
+        <p style="font-size:11px;color:var(--c-neutral-500);margin-top:6px;text-align:right;font-weight:600">48% of goal reached</p>
+      </div>
+
+      <!-- VOLUNTEERS -->
+      <div class="card card--shadow">
+        <div class="section-header">Deployed Volunteers</div>
+        <div class="row-item">
+          <div><div class="row-item__title">Muthu Vel</div><div class="row-item__sub">Paramedic · 0.5 km</div></div>
+          <span class="badge badge--warning">En Route</span>
+        </div>
+        <div class="row-item">
+          <div><div class="row-item__title">Kavitha R.</div><div class="row-item__sub">First Aid · On site</div></div>
+          <span class="badge badge--primary">On Site</span>
+        </div>
+        <div class="row-item">
+          <div><div class="row-item__title">Suresh M.</div><div class="row-item__sub">Logistics · 0.8 km</div></div>
+          <span class="badge badge--neutral">Standby</span>
+        </div>
+      </div>
+
+      <!-- AI CAMERA STATUS -->
+      <div class="card card--shadow" style="background:var(--c-neutral-900);color:white;border:none;grid-column:span 2">
+        <div class="section-header" style="color:white;margin-bottom:12px">
+          <svg class="section-header__icon" style="color:var(--c-primary-mid)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          AI Camera Detection
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">
+          <div style="background:rgba(255,255,255,0.07);border-radius:var(--r-sm);padding:12px;text-align:center">
+            <div class="label" style="color:rgba(255,255,255,0.4)">Model</div>
+            <div style="font-size:14px;font-weight:700;margin-top:3px">YOLOv8</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.07);border-radius:var(--r-sm);padding:12px;text-align:center">
+            <div class="label" style="color:rgba(255,255,255,0.4)">Cameras</div>
+            <div style="font-size:14px;font-weight:700;margin-top:3px;color:var(--c-primary-mid);font-family:var(--font-mono)">48/52</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.07);border-radius:var(--r-sm);padding:12px;text-align:center">
+            <div class="label" style="color:rgba(255,255,255,0.4)">Alerts Today</div>
+            <div style="font-size:14px;font-weight:700;margin-top:3px;font-family:var(--font-mono)">14</div>
+          </div>
+          <div style="background:rgba(255,255,255,0.07);border-radius:var(--r-sm);padding:12px;text-align:center">
+            <div class="label" style="color:rgba(255,255,255,0.4)">False Alerts</div>
+            <div style="font-size:14px;font-weight:700;margin-top:3px;color:#F9A825;font-family:var(--font-mono)">2</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="bottom-nav__btn active" data-screen="s-ngo" onclick="Router.go('s-ngo')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="home">Home</span>
+    </button>
+    <button class="bottom-nav__btn" onclick="toast('Map view')">
+      <svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+      <span data-i18n="map">Map</span>
+    </button>
+    <button class="bottom-nav__btn" onclick="toast('Fundraiser portal')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="funds">Funds</span>
+    </button>
+    <button class="bottom-nav__btn" onclick="Router.go('s-profession')">
+      <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span data-i18n="profile">Profile</span>
+    </button>
+  </nav>
+</div>
+
+</div><!-- end #app -->
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- Scripts — order matters -->
+<script src="js/lang.js"></script>
+<script src="js/data.js"></script>
+<script src="js/router.js"></script>
+<script src="js/timer.js"></script>
+<script src="js/app.js"></script>
+<script src="leaflet-2.0.0-alpha.1/dist/leaflet-global.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    let mapInitialized = false;
+    let map = null;
+
+    function initLiveMap() {
+        if (mapInitialized) return;
+        const mapContainer = document.getElementById('live-map');
+        if (!mapContainer || typeof window.leaflet === 'undefined') return;
+
+        // Force explicit height to avoid collapsing container issues
+        mapContainer.style.height = '250px';
+
+        // Do not initialize if the container is hidden (size is 0)
+        if (mapContainer.clientWidth === 0 || mapContainer.clientHeight === 0) return;
+
+        mapInitialized = true;
+        const L = window.leaflet;
+
+        const center = [13.0604, 80.2496];
+        map = new L.Map('live-map', {
+            zoomControl: false
+        }).setView(center, 15);
+
+        new L.TileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        const routeLatlngs = [
+            [13.0504, 80.2450],
+            [13.0554, 80.2470],
+            [13.0604, 80.2496],
+            [13.0634, 80.2520]
+        ];
+
+        new L.Polyline(routeLatlngs, {
+            color: '#2E7D32',
+            weight: 5
+        }).addTo(map);
+
+        const ambulanceIcon = new L.DivIcon({
+            className: 'ambulance-icon',
+            html: '<div style="background:#00897B;width:24px;height:24px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 2px 5px rgba(0,0,0,0.3);">🚑</div>',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+        });
+
+        const targetIcon = new L.DivIcon({
+            className: 'target-icon',
+            html: '<div style="background:#C62828;width:24px;height:24px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:white;font-size:12px;font-weight:bold;box-shadow:0 2px 5px rgba(0,0,0,0.3);">⚠</div>',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+        });
+
+        // Add accident marker
+        new L.Marker(routeLatlngs[routeLatlngs.length - 1], {icon: targetIcon}).addTo(map);
+
+        // Add ambulance marker and simulate movement
+        const marker = new L.Marker(routeLatlngs[0], {icon: ambulanceIcon}).addTo(map);
+        let step = 0;
+        setInterval(() => {
+            step = (step + 1) % routeLatlngs.length;
+            marker.setLatLng(routeLatlngs[step]);
+        }, 2000);
+    }
+
+    // Try initializing right away (with a small delay for leaflet to load)
+    setTimeout(initLiveMap, 200);
+
+    // Also repeatedly try so when the tab becomes visible, it correctly initializes
+    // the map and continuously invalidates its size correctly.
+    setInterval(() => {
+        initLiveMap();
+        if (map) {
+            map.invalidateSize(false);
+        }
+    }, 1000);
+});
+</script>
+
+<!-- Desktop login features reveal -->
+<script>
+  if (window.innerWidth >= 768) {
+    document.getElementById('login-features')?.classList.remove('hidden');
+    // 4-col stat grid on desktop
+    const ngoStats = document.getElementById('ngo-stats');
+    if (ngoStats) ngoStats.style.gridTemplateColumns = 'repeat(4,1fr)';
+  }
+</script>
+</body>
+</html>
